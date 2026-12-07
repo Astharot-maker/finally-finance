@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MIKAL FINANCE — Pengelolaan Keuangan Pribadi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.min.js"></script>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --navy-2: #1e293b;
+      --green: #16a34a;
+      --green-dark: #15803d;
+      --green-soft: #dcfce7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    body.dark {
+      --bg: #0b1120;
+      --card: #111827;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --green-soft: rgba(22, 163, 74, 0.18);
+      --red-soft: rgba(220, 38, 38, 0.18);
+      --amber-soft: rgba(217, 119, 6, 0.18);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    button, input, select, textarea {
+      font-family: inherit;
+      color: var(--text);
+    }
+    button { cursor: pointer; border: none; background: none; }
+    .hidden { display: none !important; }
+
+    /* Auth Layout */
+    .auth-wrap {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+    }
+    .auth-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #14532d 100%);
+      color: #fff;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: 0.5px; }
+    .brand-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: var(--green); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 18px; flex-shrink: 0;
+    }
+    .auth-hero h1 { font-size: 32px; line-height: 1.2; margin: 20px 0 12px; }
+    .auth-hero p { color: #cbd5e1; font-size: 14px; max-width: 480px; }
+    .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
+    .hero-box {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 13px;
+    }
+    .auth-panel {
+      background: var(--card);
+      padding: 36px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .auth-box { width: 100%; max-width: 400px; }
+    .auth-box h2 { font-size: 24px; margin-bottom: 6px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .field { margin-top: 14px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .input, select.input, textarea.input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 14px;
+    }
+    .input:focus { outline: 2px solid var(--green); border-color: var(--green); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 14px;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--green); color: #fff; width: 100%; margin-top: 18px; padding: 12px; }
+    .btn-primary:hover { background: var(--green-dark); }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-green:hover { background: var(--green-dark); }
+    .btn-outline { border: 1px solid var(--border); background: var(--card); }
+    .btn-danger { background: var(--red-soft); color: var(--red); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .alert-err {
+      background: var(--red-soft); color: var(--red);
+      padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-top: 12px;
+    }
+    .alert-ok {
+      background: var(--green-soft); color: var(--green-dark);
+      padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-top: 12px;
+    }
+
+    /* App Layout */
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 250px;
+      background: var(--navy);
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; bottom: 0; left: 0;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+    .sidebar-head {
+      padding: 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-list { padding: 12px; overflow-y: auto; flex: 1; }
+    .nav-item {
+      width: 100%;
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 10px;
+      color: #cbd5e1; font-size: 13.5px; font-weight: 500;
+      text-align: left; margin-bottom: 3px;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .nav-item.active { background: var(--green); color: #fff; font-weight: 600; }
+    .nav-item.logout { color: #fca5a5; margin-top: 8px; }
+
+    .main-area { flex: 1; margin-left: 250px; min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 22px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      position: sticky; top: 0; z-index: 20;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .menu-btn { display: none; padding: 8px; border-radius: 8px; border: 1px solid var(--border); }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .user-chip { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+    .avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--green); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 13px; object-fit: cover; flex-shrink: 0;
+    }
+    .content { padding: 22px; max-width: 1320px; width: 100%; margin: 0 auto; }
+
+    .page-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 18px;
+    }
+    .page-head h1 { font-size: 22px; font-weight: 700; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 20px; font-weight: 800; margin-top: 4px; }
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
+    .text-amber { color: var(--amber); }
+
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      margin-bottom: 14px;
+    }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { font-size: 11.5px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600;
+    }
+    .badge-in { background: var(--green-soft); color: var(--green-dark); }
+    .badge-out { background: var(--red-soft); color: var(--red); }
+    .badge-tr { background: #e0f2fe; color: #0369a1; }
+
+    .progress-track {
+      width: 100%; height: 10px; background: var(--bg);
+      border-radius: 999px; overflow: hidden; margin-top: 8px;
+    }
+    .progress-fill { height: 100%; background: var(--green); border-radius: 999px; transition: width 0.25s; }
+    .progress-fill.warn { background: var(--amber); }
+    .progress-fill.over { background: var(--red); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.6);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; z-index: 60;
+    }
+    .modal {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; width: 100%; max-width: 480px;
+      padding: 20px; max-height: 90vh; overflow-y: auto;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+
+    .overlay-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 35;
+    }
+    .overlay-bg.show { display: block; }
+
+    @media (max-width: 900px) {
+      .auth-wrap { grid-template-columns: 1fr; }
+      .auth-hero { padding: 24px; }
+      .auth-hero h1 { font-size: 24px; }
+      .grid-4 { grid-template-columns: 1fr 1fr; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-area { margin-left: 0; }
+      .menu-btn { display: inline-flex; }
+    }
+    @media (max-width: 480px) {
+      .grid-4 { grid-template-columns: 1fr; }
+      .content { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- AUTH VIEW -->
+  <div id="authView" class="auth-wrap">
+    <div class="auth-hero">
+      <div>
+        <div class="brand">
+          <div class="brand-icon">MF</div>
+          <span>MIKAL FINANCE</span>
+        </div>
+        <h1>Kelola Keuangan Pribadi Lebih Terencana & Transparan.</h1>
+        <p>Catat pemasukan, pengeluaran, transfer antar-dompet, target tabungan, anggaran bulanan, dan unduh laporan PDF maupun Word (.docx).</p>
+        <div class="hero-grid">
+          <div class="hero-box"><b>Multi-Dompet</b><br><span style="color:#cbd5e1;font-size:12px">Tunai, Bank, DANA, OVO, GoPay & ShopeePay</span></div>
+          <div class="hero-box"><b>Laporan PDF & DOCX</b><br><span style="color:#cbd5e1;font-size:12px">Rekap bulanan lengkap dengan grafik</span></div>
+          <div class="hero-box"><b>Anggaran & Tabungan</b><br><span style="color:#cbd5e1;font-size:12px">Pantau batas kategori & target impian</span></div>
+          <div class="hero-box"><b>Data Terisolasi</b><br><span style="color:#cbd5e1;font-size:12px">Tersimpan permanen khusus per akun</span></div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:#94a3b8;margin-top:24px">© 2026 Mikal Finance • Rupiah (IDR)</div>
+    </div>
+
+    <div class="auth-panel">
+      <div class="auth-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <span class="muted">Akses Akun Pribadi</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleTheme()">Tema Gelap/Terang</button>
+        </div>
+
+        <form id="loginForm">
+          <h2>Masuk ke Mikal Finance</h2>
+          <p class="muted">Masukkan email dan password Anda.</p>
+          <div class="field">
+            <label>Email</label>
+            <input type="email" id="loginEmail" class="input" placeholder="nama@email.com" required />
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input type="password" id="loginPass" class="input" placeholder="Minimal 6 karakter" required />
+          </div>
+          <div id="loginMsg"></div>
+          <button type="submit" class="btn btn-primary">Masuk</button>
+          <p class="muted" style="text-align:center;margin-top:16px">
+            Belum punya akun? <button type="button" style="color:var(--green);font-weight:700" onclick="switchAuthMode('register')">Daftar akun baru</button>
+          </p>
+        </form>
+
+        <form id="registerForm" class="hidden">
+          <h2>Daftar Akun Baru</h2>
+          <p class="muted">Buat akun pribadi baru untuk mulai mencatat keuangan.</p>
+          <div class="field">
+            <label>Nama Lengkap</label>
+            <input type="text" id="regName" class="input" placeholder="Nama Anda" required />
+          </div>
+          <div class="field">
+            <label>Email</label>
+            <input type="email" id="regEmail" class="input" placeholder="nama@email.com" required />
+          </div>
+          <div class="field">
+            <label>Password (min. 6 karakter)</label>
+            <input type="password" id="regPass" class="input" minlength="6" placeholder="••••••••" required />
+          </div>
+          <div id="regMsg"></div>
+          <button type="submit" class="btn btn-primary">Daftar Sekarang</button>
+          <p class="muted" style="text-align:center;margin-top:16px">
+            Sudah punya akun? <button type="button" style="color:var(--green);font-weight:700" onclick="switchAuthMode('login')">Masuk di sini</button>
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP VIEW -->
+  <div id="appView" class="app-shell hidden">
+    <div id="sidebarOverlay" class="overlay-bg" onclick="closeSidebar()"></div>
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-head">
+        <div class="brand">
+          <div class="brand-icon">MF</div>
+          <span>MIKAL FINANCE</span>
+        </div>
+        <button type="button" style="color:#fff;font-size:18px" onclick="closeSidebar()">✕</button>
+      </div>
+      <div class="nav-list" id="navMenu"></div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="menu-btn" onclick="openSidebar()">☰</button>
+          <div>
+            <div id="topbarTitle" style="font-weight:700;font-size:15px">Dashboard</div>
+            <div class="muted" style="font-size:11.5px">Mikal Finance • IDR</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleTheme()">🌓 Tema</button>
+          <div class="user-chip">
+            <img id="topAvatarImg" class="avatar hidden" alt="Avatar" />
+            <div id="topAvatarInit" class="avatar">U</div>
+            <span id="topUserName">Pengguna</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="content" id="pageContent"></main>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <h3 id="modalTitle" style="font-size:17px">Form</h3>
+        <button type="button" style="font-size:18px" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'mikal_finance_acode_v1';
+    const MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    const DEFAULT_EXPENSE_CATS = [
+      'Makanan dan minuman','Transportasi','Belanja','Pendidikan','Kesehatan',
+      'Hiburan','Tagihan','Internet dan pulsa','Kebutuhan pribadi','Lain-lain'
+    ];
+    const DEFAULT_INCOME_CATS = ['Gaji','Bonus','Freelance','Usaha','Investasi','Hadiah','Lain-lain'];
+
+    let state = loadState();
+    let currentPage = 'dashboard';
+    let charts = {};
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        users: [],
+        sessionUserId: null,
+        theme: 'light',
+        dataByUser: {}
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    async function hashPassword(pw) {
+      const buf = new TextEncoder().encode(pw);
+      const hash = await crypto.subtle.digest('SHA-256', buf);
+      return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2,'0')).join('');
+    }
+
+    function formatIDR(num) {
+      const n = Number(num) || 0;
+      const sign = n < 0 ? '-' : '';
+      return sign + 'Rp ' + Math.abs(Math.round(n)).toLocaleString('id-ID');
+    }
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function applyTheme() {
+      document.body.classList.toggle('dark', state.theme === 'dark');
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+      if (state.sessionUserId) renderPage();
+    }
+
+    function switchAuthMode(mode) {
+      document.getElementById('loginForm').classList.toggle('hidden', mode !== 'login');
+      document.getElementById('registerForm').classList.toggle('hidden', mode !== 'register');
+      document.getElementById('loginMsg').innerHTML = '';
+      document.getElementById('regMsg').innerHTML = '';
+    }
+
+    function initUserData(userId) {
+      if (!state.dataByUser[userId]) {
+        state.dataByUser[userId] = {
+          wallets: [
+            { id: 'w1', name: 'Uang Tunai', type: 'Tunai', initialBalance: 0 },
+            { id: 'w2', name: 'Rekening Bank', type: 'Bank', initialBalance: 0 },
+            { id: 'w3', name: 'DANA', type: 'E-Wallet', initialBalance: 0 }
+          ],
+          categories: [
+            ...DEFAULT_INCOME_CATS.map((name, i) => ({ id: 'inc_' + i, name, type: 'income', icon: '💵' })),
+            ...DEFAULT_EXPENSE_CATS.map((name, i) => ({ id: 'exp_' + i, name, type: 'expense', icon: '🧾' }))
+          ],
+          transactions: [],
+          savingsGoals: [],
+          budgets: []
+        };
+      }
+    }
+
+    function getUser() {
+      return state.users.find(u => u.id === state.sessionUserId) || null;
+    }
+
+    function getData() {
+      const u = getUser();
+      if (!u) return null;
+      initUserData(u.id);
+      return state.dataByUser[u.id];
+    }
+
+    // AUTH HANDLERS
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('regPass').value;
+      const msgEl = document.getElementById('regMsg');
+
+      if (state.users.some(u => u.email === email)) {
+        msgEl.innerHTML = '<div class="alert-err">Email sudah terdaftar. Silakan masuk.</div>';
+        return;
+      }
+      const user = {
+        id: 'usr_' + Date.now(),
+        name,
+        email,
+        passwordHash: await hashPassword(pass),
+        avatar: ''
+      };
+      state.users.push(user);
+      state.sessionUserId = user.id;
+      initUserData(user.id);
+      saveState();
+      enterApp();
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('loginPass').value;
+      const msgEl = document.getElementById('loginMsg');
+      const h = await hashPassword(pass);
+
+      const user = state.users.find(u => u.email === email && u.passwordHash === h);
+      if (!user) {
+        msgEl.innerHTML = '<div class="alert-err">Email atau password salah.</div>';
+        return;
+      }
+      state.sessionUserId = user.id;
+      initUserData(user.id);
+      saveState();
+      enterApp();
+    });
+
+    function logout() {
+      state.sessionUserId = null;
+      saveState();
+      currentPage = 'dashboard';
+      document.getElementById('appView').classList.add('hidden');
+      document.getElementById('authView').classList.remove('hidden');
+      switchAuthMode('login');
+    }
+
+    function enterApp() {
+      const u = getUser();
+      if (!u) return;
+      document.getElementById('authView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      updateTopbarUser();
+      renderNav();
+      navigate('dashboard');
+    }
+
+    function updateTopbarUser() {
+      const u = getUser();
+      if (!u) return;
+      document.getElementById('topUserName').textContent = u.name;
+      const img = document.getElementById('topAvatarImg');
+      const init = document.getElementById('topAvatarInit');
+      if (u.avatar) {
+        img.src = u.avatar;
+        img.classList.remove('hidden');
+        init.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+        init.classList.remove('hidden');
+        init.textContent = (u.name || 'U').charAt(0).toUpperCase();
+      }
+    }
+
+    function openSidebar() {
+      document.getElementById('sidebar').classList.add('open');
+      document.getElementById('sidebarOverlay').classList.add('show');
+    }
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebarOverlay').classList.remove('show');
+    }
+
+    const NAV_ITEMS = [
+      { id: 'dashboard', label: 'Dashboard', icon: '📊' },
+      { id: 'income', label: 'Pemasukan', icon: '📈' },
+      { id: 'expense', label: 'Pengeluaran', icon: '📉' },
+      { id: 'transactions', label: 'Semua Transaksi', icon: '🧾' },
+      { id: 'wallets', label: 'Dompet', icon: '👛' },
+      { id: 'transfer', label: 'Transfer', icon: '🔄' },
+      { id: 'savings', label: 'Tabungan', icon: '🎯' },
+      { id: 'budgets', label: 'Anggaran', icon: '🧮' },
+      { id: 'reports', label: 'Laporan Keuangan', icon: '📑' },
+      { id: 'categories', label: 'Kategori', icon: '🏷️' },
+      { id: 'settings', label: 'Pengaturan', icon: '⚙️' },
+      { id: 'logout', label: 'Logout', icon: '🚪' }
+    ];
+
+    function renderNav() {
+      const el = document.getElementById('navMenu');
+      el.innerHTML = NAV_ITEMS.map(item => {
+        if (item.id === 'logout') {
+          return `<button type="button" class="nav-item logout" onclick="logout()"><span>${item.icon}</span><span>${item.label}</span></button>`;
+        }
+        return `<button type="button" class="nav-item ${currentPage === item.id ? 'active' : ''}" onclick="navigate('${item.id}')"><span>${item.icon}</span><span>${item.label}</span></button>`;
+      }).join('');
+    }
+
+    function navigate(page) {
+      if (!getUser()) return;
+      currentPage = page;
+      renderNav();
+      closeSidebar();
+      const found = NAV_ITEMS.find(n => n.id === page);
+      document.getElementById('topbarTitle').textContent = found ? found.label : 'Mikal Finance';
+      renderPage();
+    }
+
+    // CALCULATIONS
+    function getWalletBalance(walletId) {
+      const d = getData();
+      const w = d.wallets.find(x => x.id === walletId);
+      if (!w) return 0;
+      let bal = Number(w.initialBalance) || 0;
+      for (const t of d.transactions) {
+        const amt = Number(t.amount) || 0;
+        if (t.type === 'income' && t.walletId === walletId) bal += amt;
+        if (t.type === 'expense' && t.walletId === walletId) bal -= amt;
+        if (t.type === 'transfer') {
+          if (t.fromWalletId === walletId) bal -= amt;
+          if (t.toWalletId === walletId) bal += amt;
+        }
+      }
+      return bal;
+    }
+
+    function getTotalBalance() {
+      const d = getData();
+      return d.wallets.reduce((sum, w) => sum + getWalletBalance(w.id), 0);
+    }
+
+    function getWalletName(id) {
+      const w = getData().wallets.find(x => x.id === id);
+      return w ? w.name : '-';
+    }
+
+    function getCategoryName(id) {
+      const c = getData().categories.find(x => x.id === id);
+      return c ? `${c.icon || ''} ${c.name}`.trim() : '-';
+    }
+
+    function getMonthStats(year, monthIdx) {
+      const d = getData();
+      const prefix = `${year}-${String(monthIdx + 1).padStart(2, '0')}`;
+      const list = d.transactions.filter(t => (t.date || '').startsWith(prefix));
+      const income = list.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0);
+      const expense = list.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
+      return { income, expense, net: income - expense, count: list.length, list };
+    }
+
+    // MODAL
+    function openModal(title, html) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.add('hidden');
+    }
+
+    // PAGE RENDERER
+    function renderPage() {
+      Object.values(charts).forEach(ch => ch && ch.destroy());
+      charts = {};
+      const container = document.getElementById('pageContent');
+      const map = {
+        dashboard: renderDashboard,
+        income: () => renderTxPage('income'),
+        expense: () => renderTxPage('expense'),
+        transactions: renderAllTransactions,
+        wallets: renderWallets,
+        transfer: renderTransfer,
+        savings: renderSavings,
+        budgets: renderBudgets,
+        reports: renderReports,
+        categories: renderCategories,
+        settings: renderSettings
+      };
+      container.innerHTML = (map[currentPage] || renderDashboard)();
+      if (currentPage === 'dashboard') initDashboardCharts();
+      if (currentPage === 'reports') initReportCharts();
+    }
+
+    // 1. DASHBOARD
+    function renderDashboard() {
+      const d = getData();
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth();
+      const st = getMonthStats(y, m);
+      const totalBal = getTotalBalance();
+
+      const recent = [...d.transactions].sort((a,b) => (b.date + b.id).localeCompare(a.date + a.id)).slice(0, 6);
+
+      const savingsHtml = d.savingsGoals.length ? d.savingsGoals.map(g => {
+        const collected = (g.deposits || []).reduce((s, x) => s + Number(x.amount), 0);
+        const pct = g.targetAmount > 0 ? Math.min(100, Math.round((collected / g.targetAmount) * 100)) : 0;
+        return `<div style="margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600">
+            <span>${g.name}</span><span>${pct}%</span>
+          </div>
+          <div class="muted" style="font-size:12px">${formatIDR(collected)} / ${formatIDR(g.targetAmount)}</div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join('') : '<p class="muted">Belum ada target tabungan.</p>';
+
+      const monthKey = `${y}-${String(m+1).padStart(2,'0')}`;
+      const monthBudgets = d.budgets.filter(b => b.month === monthKey);
+      const budgetHtml = monthBudgets.length ? monthBudgets.map(b => {
+        const used = d.transactions
+          .filter(t => t.type === 'expense' && t.categoryId === b.categoryId && (t.date||'').startsWith(monthKey))
+          .reduce((s, t) => s + Number(t.amount), 0);
+        const pct = b.amount > 0 ? Math.round((used / b.amount) * 100) : 0;
+        const cls = pct >= 100 ? 'over' : pct >= 80 ? 'warn' : '';
+        return `<div style="margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600">
+            <span>${getCategoryName(b.categoryId)}</span>
+            <span class="${pct >= 100 ? 'text-red' : pct >= 80 ? 'text-amber' : ''}">${pct}%</span>
+          </div>
+          <div class="muted" style="font-size:12px">Terpakai ${formatIDR(used)} dari ${formatIDR(b.amount)}</div>
+          <div class="progress-track"><div class="progress-fill ${cls}" style="width:${Math.min(100, pct)}%"></div></div>
+        </div>`;
+      }).join('') : '<p class="muted">Belum ada anggaran bulan ini.</p>';
+
+      return `
+        <div class="page-head">
+          <div>
+            <h1>Ringkasan Keuangan</h1>
+            <p class="muted">Periode ${MONTHS[m]} ${y}</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-green btn-sm" onclick="openTxModal('income')">+ Pemasukan</button>
+            <button class="btn btn-navy btn-sm" onclick="openTxModal('expense')">- Pengeluaran</button>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="card">
+            <div class="stat-label">Total Seluruh Saldo</div>
+            <div class="stat-val">${formatIDR(totalBal)}</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Pemasukan (${MONTHS[m]})</div>
+            <div class="stat-val text-green">${formatIDR(st.income)}</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Pengeluaran (${MONTHS[m]})</div>
+            <div class="stat-val text-red">${formatIDR(st.expense)}</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Sisa Uang Bulan Ini</div>
+            <div class="stat-val ${st.net >= 0 ? 'text-green' : 'text-red'}">${formatIDR(st.net)}</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="font-size:15px;margin-bottom:12px">Pemasukan vs Pengeluaran (6 Bulan Terakhir)</h3>
+            <div style="height:240px"><canvas id="dashBarChart"></canvas></div>
+          </div>
+          <div class="card">
+            <h3 style="font-size:15px;margin-bottom:12px">Pengeluaran per Kategori (${MONTHS[m]})</h3>
+            <div style="height:240px"><canvas id="dashPieChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="font-size:15px;margin-bottom:12px">Target Tabungan</h3>
+            ${savingsHtml}
+          </div>
+          <div class="card">
+            <h3 style="font-size:15px;margin-bottom:12px">Anggaran Bulan Ini</h3>
+            ${budgetHtml}
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <h3 style="font-size:15px">Transaksi Terbaru</h3>
+            <button class="btn btn-outline btn-sm" onclick="navigate('transactions')">Lihat Semua</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tanggal</th><th>Nama</th><th>Jenis</th><th>Kategori / Dompet</th><th>Nominal</th></tr></thead>
+              <tbody>
+                ${recent.length ? recent.map(t => `
+                  <tr>
+                    <td>${t.date}</td>
+                    <td><b>${t.title}</b></td>
+                    <td><span class="badge ${t.type === 'income' ? 'badge-in' : t.type === 'expense' ? 'badge-out' : 'badge-tr'}">${t.type === 'income' ? 'Pemasukan' : t.type === 'expense' ? 'Pengeluaran' : 'Transfer'}</span></td>
+                    <td>${t.type === 'transfer' ? `${getWalletName(t.fromWalletId)} → ${getWalletName(t.toWalletId)}` : `${getCategoryName(t.categoryId)} • ${getWalletName(t.walletId)}`}</td>
+                    <td class="${t.type === 'income' ? 'text-green' : t.type === 'expense' ? 'text-red' : ''}" style="font-weight:700">${formatIDR(t.amount)}</td>
+                  </tr>
+                `).join('') : '<tr><td colspan="5" class="muted" style="text-align:center">Belum ada transaksi.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function initDashboardCharts() {
+      const d = getData();
+      const now = new Date();
+      const labels = [];
+      const incArr = [];
+      const expArr = [];
+      for (let i = 5; i >= 0; i--) {
+        const dt = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const st = getMonthStats(dt.getFullYear(), dt.getMonth());
+        labels.push(MONTHS[dt.getMonth()].slice(0,3) + ' ' + String(dt.getFullYear()).slice(2));
+        incArr.push(st.income);
+        expArr.push(st.expense);
+      }
+
+      const ctx1 = document.getElementById('dashBarChart');
+      if (ctx1 && window.Chart) {
+        charts.dashBar = new Chart(ctx1, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              { label: 'Pemasukan', data: incArr, backgroundColor: '#16a34a', borderRadius: 6 },
+              { label: 'Pengeluaran', data: expArr, backgroundColor: '#dc2626', borderRadius: 6 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+
+      const prefix = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+      const catMap = {};
+      d.transactions
+        .filter(t => t.type === 'expense' && (t.date||'').startsWith(prefix))
+        .forEach(t => {
+          const name = getCategoryName(t.categoryId);
+          catMap[name] = (catMap[name] || 0) + Number(t.amount);
+        });
+
+      const ctx2 = document.getElementById('dashPieChart');
+      if (ctx2 && window.Chart) {
+        const keys = Object.keys(catMap);
+        charts.dashPie = new Chart(ctx2, {
+          type: 'doughnut',
+          data: {
+            labels: keys.length ? keys : ['Belum ada data'],
+            datasets: [{
+              data: keys.length ? Object.values(catMap) : [1],
+              backgroundColor: ['#0f172a','#16a34a','#2563eb','#d97706','#dc2626','#7c3aed','#0891b2','#db2777']
+            }]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+    }
+
+    // 2 & 3. INCOME / EXPENSE PAGE
+    function renderTxPage(type) {
+      const isInc = type === 'income';
+      const d = getData();
+      const q = (document.getElementById('txSearch')?.value || '').toLowerCase();
+      const period = document.getElementById('txPeriod')?.value || 'all';
+      const now = new Date();
+      const today = todayISO();
+      const monthKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+      const yearKey = `${now.getFullYear()}`;
+      const weekAgo = new Date(now.getTime() - 7*86400000).toISOString().slice(0,10);
+
+      const list = d.transactions.filter(t => {
+        if (t.type !== type) return false;
+        if (q && !(t.title||'').toLowerCase().includes(q) && !(t.note||'').toLowerCase().includes(q)) return false;
+        if (period === 'daily' && t.date !== today) return false;
+        if (period === 'weekly' && (t.date < weekAgo || t.date > today)) return false;
+        if (period === 'monthly' && !(t.date||'').startsWith(monthKey)) return false;
+        if (period === 'yearly' && !(t.date||'').startsWith(yearKey)) return false;
+        return true;
+      }).sort((a,b) => (b.date + b.id).localeCompare(a.date + a.id));
+
+      const total = list.reduce((s, t) => s + Number(t.amount), 0);
+
+      return `
+        <div class="page-head">
+          <div>
+            <h1>${isInc ? 'Pemasukan' : 'Pengeluaran'}</h1>
+            <p class="muted">Total tampil: <b class="${isInc ? 'text-green' : 'text-red'}">${formatIDR(total)}</b></p>
+          </div>
+          <button class="btn ${isInc ? 'btn-green' : 'btn-navy'}" onclick="openTxModal('${type}')">+ Tambah ${isInc ? 'Pemasukan' : 'Pengeluaran'}</button>
+        </div>
+        <div class="card">
+          <div class="toolbar">
+            <input id="txSearch" class="input" style="max-width:240px" placeholder="Cari nama/catatan..." value="${q}" oninput="renderPage()" />
+            <select id="txPeriod" class="input" style="max-width:190px" onchange="renderPage()">
+              <option value="all" ${period==='all'?'selected':''}>Semua Waktu</option>
+              <option value="daily" ${period==='daily'?'selected':''}>Harian (Hari Ini)</option>
+              <option value="weekly" ${period==='weekly'?'selected':''}>Mingguan (7 Hari)</option>
+              <option value="monthly" ${period==='monthly'?'selected':''}>Bulanan</option>
+              <option value="yearly" ${period==='yearly'?'selected':''}>Tahunan</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th><th>Nama</th><th>Kategori</th><th>Dompet</th>
+                  ${!isInc ? '<th>Metode</th>' : ''}<th>Nominal</th><th>Catatan</th><th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.length ? list.map(t => `
+                  <tr>
+                    <td>${t.date}</td>
+                    <td><b>${t.title}</b></td>
+                    <td>${getCategoryName(t.categoryId)}</td>
+                    <td>${getWalletName(t.walletId)}</td>
+                    ${!isInc ? `<td>${t.method || '-'}</td>` : ''}
+                    <td class="${isInc ? 'text-green' : 'text-red'}" style="font-weight:700">${formatIDR(t.amount)}</td>
+                    <td class="muted">${t.note || '-'}</td>
+                    <td>
+                      <button class="btn btn-outline btn-sm" onclick="openTxModal('${type}', '${t.id}')">Edit</button>
+                      <button class="btn btn-danger btn-sm" onclick="deleteTx('${t.id}')">Hapus</button>
+                    </td>
+                  </tr>
+                `).join('') : `<tr><td colspan="${isInc?7:8}" class="muted" style="text-align:center">Tidak ada data.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openTxModal(type, editId = null) {
+      const d = getData();
+      const existing = editId ? d.transactions.find(x => x.id === editId) : null;
+      const cats = d.categories.filter(c => c.type === type);
+      const isInc = type === 'income';
+
+      openModal(existing ? `Edit ${isInc ? 'Pemasukan' : 'Pengeluaran'}` : `Tambah ${isInc ? 'Pemasukan' : 'Pengeluaran'}`, `
+        <form onsubmit="saveTx(event, '${type}', '${editId || ''}')">
+          <div class="field">
+            <label>Nama ${isInc ? 'Pemasukan' : 'Pengeluaran'}</label>
+            <input class="input" id="mTitle" required value="${existing?.title || ''}" placeholder="Contoh: Gaji bulanan / Makan siang" />
+          </div>
+          <div class="field">
+            <label>Nominal (Rp)</label>
+            <input type="number" min="1" step="1" class="input" id="mAmount" required value="${existing?.amount || ''}" />
+          </div>
+          <div class="field">
+            <label>Kategori</label>
+            <select class="input" id="mCat" required>
+              ${cats.map(c => `<option value="${c.id}" ${existing?.categoryId===c.id?'selected':''}>${c.icon||''} ${c.name}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>${isInc ? 'Dompet Tujuan' : 'Dompet Digunakan'}</label>
+            <select class="input" id="mWallet" required>
+              ${d.wallets.map(w => `<option value="${w.id}" ${existing?.walletId===w.id?'selected':''}>${w.name} (${formatIDR(getWalletBalance(w.id))})</option>`).join('')}
+            </select>
+          </div>
+          ${!isInc ? `
+          <div class="field">
+            <label>Metode Pembayaran</label>
+            <select class="input" id="mMethod">
+              ${['Tunai','Transfer Bank','QRIS','E-Wallet','Debit'].map(m => `<option ${existing?.method===m?'selected':''}>${m}</option>`).join('')}
+            </select>
+          </div>` : ''}
+          <div class="field">
+            <label>Tanggal</label>
+            <input type="date" class="input" id="mDate" required value="${existing?.date || todayISO()}" />
+          </div>
+          <div class="field">
+            <label>Catatan Tambahan</label>
+            <input class="input" id="mNote" value="${existing?.note || ''}" placeholder="Opsional" />
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline" onclick="closeModal()">Batal</button>
+            <button type="submit" class="btn btn-green">Simpan</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveTx(e, type, editId) {
+      e.preventDefault();
+      const d = getData();
+      const payload = {
+        id: editId || ('tx_' + Date.now()),
+        type,
+        title: document.getElementById('mTitle').value.trim(),
+        amount: Number(document.getElementById('mAmount').value),
+        categoryId: document.getElementById('mCat').value,
+        walletId: document.getElementById('mWallet').value,
+        method: document.getElementById('mMethod')?.value || '',
+        date: document.getElementById('mDate').value,
+        note: document.getElementById('mNote').value.trim()
+      };
+      if (editId) {
+        const idx = d.transactions.findIndex(x => x.id === editId);
+        if (idx !== -1) d.transactions[idx] = payload;
+      } else {
+        d.transactions.push(payload);
+      }
+      saveState();
+      closeModal();
+      renderPage();
+    }
+
+    function deleteTx(id) {
+      if (!confirm('Yakin ingin menghapus transaksi ini?')) return;
+      const d = getData();
+      d.transactions = d.transactions.filter(x => x.id !== id);
+      saveState();
+      renderPage();
+    }
+
+    // 4. ALL TRANSACTIONS
+    function renderAllTransactions() {
+      const d = getData();
+      const q = (document.getElementById('allQ')?.value || '').toLowerCase();
+      const fType = document.getElementById('allType')?.value || 'all';
+      const fCat = document.getElementById('allCat')?.value || 'all';
+      const fDate = document.getElementById('allDate')?.value || '';
+      const sortOrder = document.getElementById('allSort')?.value || 'newest';
+
+      let list = d.transactions.filter(t => {
+        if (fType !== 'all' && t.type !== fType) return false;
+        if (fCat !== 'all' && t.categoryId !== fCat) return false;
+        if (fDate && t.date !== fDate) return false;
+        if (q && !(t.title||'').toLowerCase().includes(q) && !(t.note||'').toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      list.sort((a,b) => sortOrder === 'newest'
+        ? (b.date + b.id).localeCompare(a.date + a.id)
+        : (a.date + a.id).localeCompare(b.date + b.id));
+
+      return `
+        <div class="page-head"><h1>Semua Transaksi</h1></div>
+        <div class="card">
+          <div class="toolbar">
+            <input id="allQ" class="input" style="max-width:200px" placeholder="Cari transaksi..." value="${q}" oninput="renderPage()" />
+            <select id="allType" class="input" style="max-width:160px" onchange="renderPage()">
+              <option value="all" ${fType==='all'?'selected':''}>Semua Jenis</option>
+              <option value="income" ${fType==='income'?'selected':''}>Pemasukan</option>
+              <option value="expense" ${fType==='expense'?'selected':''}>Pengeluaran</option>
+              <option value="transfer" ${fType==='transfer'?'selected':''}>Transfer</option>
+            </select>
+            <select id="allCat" class="input" style="max-width:180px" onchange="renderPage()">
+              <option value="all">Semua Kategori</option>
+              ${d.categories.map(c => `<option value="${c.id}" ${fCat===c.id?'selected':''}>${c.name}</option>`).join('')}
+            </select>
+            <input type="date" id="allDate" class="input" style="max-width:165px" value="${fDate}" onchange="renderPage()" />
+            <select id="allSort" class="input" style="max-width:155px" onchange="renderPage()">
+              <option value="newest" ${sortOrder==='newest'?'selected':''}>Terbaru</option>
+              <option value="oldest" ${sortOrder==='oldest'?'selected':''}>Terlama</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tanggal</th><th>Nama</th><th>Jenis</th><th>Detail</th><th>Nominal</th><th>Aksi</th></tr></thead>
+              <tbody>
+                ${list.length ? list.map(t => `
+                  <tr>
+                    <td>${t.date}</td>
+                    <td><b>${t.title}</b><div class="muted" style="font-size:11px">${t.note||''}</div></td>
+                    <td><span class="badge ${t.type==='income'?'badge-in':t.type==='expense'?'badge-out':'badge-tr'}">${t.type==='income'?'Pemasukan':t.type==='expense'?'Pengeluaran':'Transfer'}</span></td>
+                    <td>${t.type==='transfer' ? `${getWalletName(t.fromWalletId)} → ${getWalletName(t.toWalletId)}` : `${getCategoryName(t.categoryId)} • ${getWalletName(t.walletId)}`}</td>
+                    <td class="${t.type==='income'?'text-green':t.type==='expense'?'text-red':''}" style="font-weight:700">${formatIDR(t.amount)}</td>
+                    <td>
+                      ${t.type !== 'transfer' ? `<button class="btn btn-outline btn-sm" onclick="openTxModal('${t.type}','${t.id}')">Edit</button>` : ''}
+                      <button class="btn btn-danger btn-sm" onclick="deleteTx('${t.id}')">Hapus</button>
+                    </td>
+                  </tr>
+                `).join('') : '<tr><td colspan="6" class="muted" style="text-align:center">Belum ada transaksi.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // 5. WALLETS
+    function renderWallets() {
+      const d = getData();
+      return `
+        <div class="page-head">
+          <div>
+            <h1>Dompet</h1>
+            <p class="muted">Total saldo seluruh dompet: <b>${formatIDR(getTotalBalance())}</b></p>
+          </div>
+          <button class="btn btn-green" onclick="openWalletModal()">+ Tambah Dompet</button>
+        </div>
+        <div class="grid-3">
+          ${d.wallets.map(w => `
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:start">
+                <div>
+                  <span class="badge badge-tr">${w.type}</span>
+                  <h3 style="font-size:17px;margin-top:6px">${w.name}</h3>
+                </div>
+                <div style="display:flex;gap:6px">
+                  <button class="btn btn-outline btn-sm" onclick="openWalletModal('${w.id}')">Edit</button>
+                  <button class="btn btn-danger btn-sm" onclick="deleteWallet('${w.id}')">Hapus</button>
+                </div>
+              </div>
+              <div class="stat-val" style="margin-top:12px">${formatIDR(getWalletBalance(w.id))}</div>
+              <div class="muted" style="font-size:12px">Saldo awal: ${formatIDR(w.initialBalance)}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function openWalletModal(id = null) {
+      const w = id ? getData().wallets.find(x => x.id === id) : null;
+      openModal(w ? 'Edit Dompet' : 'Tambah Dompet', `
+        <form onsubmit="saveWallet(event, '${id || ''}')">
+          <div class="field">
+            <label>Nama Dompet</label>
+            <input class="input" id="wName" required value="${w?.name || ''}" placeholder="Contoh: GoPay, BCA, DANA" />
+          </div>
+          <div class="field">
+            <label>Jenis Dompet</label>
+            <select class="input" id="wType">
+              ${['Tunai','Bank','E-Wallet','Lainnya'].map(t => `<option ${w?.type===t?'selected':''}>${t}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Saldo Awal (Rp)</label>
+            <input type="number" step="1" class="input" id="wInit" required value="${w?.initialBalance ?? 0}" />
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline" onclick="closeModal()">Batal</button>
+            <button type="submit" class="btn btn-green">Simpan</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveWallet(e, id) {
+      e.preventDefault();
+      const d = getData();
+      const payload = {
+        id: id || ('w_' + Date.now()),
+        name: document.getElementById('wName').value.trim(),
+        type: document.getElementById('wType').value,
+        initialBalance: Number(document.getElementById('wInit').value) || 0
+      };
+      if (id) {
+        const idx = d.wallets.findIndex(x => x.id === id);
+        if (idx !== -1) d.wallets[idx] = payload;
+      } else {
+        d.wallets.push(payload);
+      }
+      saveState();
+      closeModal();
+      renderPage();
+    }
+
+    function deleteWallet(id) {
+      const d = getData();
+      if (d.wallets.length <= 1) { alert('Minimal harus ada 1 dompet.'); return; }
+      if (!confirm('Hapus dompet ini?')) return;
+      d.wallets = d.wallets.filter(x => x.id !== id);
+      saveState();
+      renderPage();
+    }
+
+    // 6. TRANSFER
+    function renderTransfer() {
+      const d = getData();
+      const transfers = d.transactions.filter(t => t.type === 'transfer').sort((a,b) => (b.date+b.id).localeCompare(a.date+a.id));
+      return `
+        <div class="page-head">
+          <div>
+            <h1>Transfer Antar-Dompet</h1>
+            <p class="muted">Perpindahan saldo tidak dihitung sebagai pemasukan maupun pengeluaran.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="font-size:16px;margin-bottom:12px">Form Transfer Saldo</h3>
+            <form onsubmit="submitTransfer(event)">
+              <div class="field">
+                <label>Dari Dompet</label>
+                <select class="input" id="trFrom" required>
+                  ${d.wallets.map(w => `<option value="${w.id}">${w.name} (${formatIDR(getWalletBalance(w.id))})</option>`).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label>Ke Dompet</label>
+                <select class="input" id="trTo" required>
+                  ${d.wallets.map((w,i) => `<option value="${w.id}" ${i===1?'selected':''}>${w.name} (${formatIDR(getWalletBalance(w.id))})</option>`).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label>Nominal Transfer (Rp)</label>
+                <input type="number" min="1" step="1" class="input" id="trAmt" required />
+              </div>
+              <div class="field">
+                <label>Tanggal</label>
+                <input type="date" class="input" id="trDate" required value="${todayISO()}" />
+              </div>
+              <div class="field">
+                <label>Catatan</label>
+                <input class="input" id="trNote" placeholder="Opsional" />
+              </div>
+              <div id="trMsg"></div>
+              <button type="submit" class="btn btn-green" style="margin-top:16px;width:100%">Transfer Sekarang</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3 style="font-size:16px;margin-bottom:12px">Riwayat Transfer</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Tanggal</th><th>Rute</th><th>Nominal</th><th>Aksi</th></tr></thead>
+                <tbody>
+                  ${transfers.length ? transfers.map(t => `
+                    <tr>
+                      <td>${t.date}</td>
+                      <td><b>${getWalletName(t.fromWalletId)}</b> → <b>${getWalletName(t.toWalletId)}</b><div class="muted" style="font-size:11px">${t.note||''}</div></td>
+                      <td style="font-weight:700">${formatIDR(t.amount)}</td>
+                      <td><button class="btn btn-danger btn-sm" onclick="deleteTx('${t.id}')">Hapus</button></td>
+                    </tr>
+                  `).join('') : '<tr><td colspan="4" class="muted" style="text-align:center">Belum ada transfer.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function submitTransfer(e) {
+      e.preventDefault();
+      const d = getData();
+      const fromId = document.getElementById('trFrom').value;
+      const toId = document.getElementById('trTo').value;
+      const amt = Number(document.getElementById('trAmt').value);
+      const msg = document.getElementById('trMsg');
+
+      if (fromId === toId) {
+        msg.innerHTML = '<div class="alert-err">Dompet asal dan tujuan tidak boleh sama.</div>';
+        return;
+      }
+      if (amt > getWalletBalance(fromId)) {
+        msg.innerHTML = '<div class="alert-err">Saldo dompet asal tidak mencukupi.</div>';
+        return;
+      }
+      d.transactions.push({
+        id: 'tr_' + Date.now(),
+        type: 'transfer',
+        title: `Transfer ${getWalletName(fromId)} ke ${getWalletName(toId)}`,
+        fromWalletId: fromId,
+        toWalletId: toId,
+        amount: amt,
+        date: document.getElementById('trDate').value,
+        note: document.getElementById('trNote').value.trim()
+      });
+      saveState();
+      renderPage();
+    }
+
+    // 7. SAVINGS
+    function renderSavings() {
+      const d = getData();
+      return `
+        <div class="page-head">
+          <div><h1>Target Tabungan</h1><p class="muted">Pantau progres setoran menuju target Anda.</p></div>
+          <button class="btn btn-green" onclick="openGoalModal()">+ Target Baru</button>
+        </div>
+        <div class="grid-2">
+          ${d.savingsGoals.length ? d.savingsGoals.map(g => {
+            const collected = (g.deposits||[]).reduce((s,x)=>s+Number(x.amount),0);
+            const pct = g.targetAmount > 0 ? Math.min(100, Math.round((collected / g.targetAmount)*100)) : 0;
+            return `
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <h3 style="font-size:17px">${g.name}</h3>
+                  <span class="badge badge-in">${pct}%</span>
+                </div>
+                <div style="margin-top:8px;font-size:14px"><b>${formatIDR(collected)}</b> <span class="muted">/ ${formatIDR(g.targetAmount)}</span></div>
+                <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+                <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+                  <button class="btn btn-green btn-sm" onclick="openDepositModal('${g.id}')">+ Setoran</button>
+                  <button class="btn btn-outline btn-sm" onclick="openGoalModal('${g.id}')">Edit</button>
+                  <button class="btn btn-danger btn-sm" onclick="deleteGoal('${g.id}')">Hapus</button>
+                </div>
+                <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px">
+                  <div class="muted" style="font-size:12px;font-weight:600;margin-bottom:6px">Riwayat Setoran:</div>
+                  ${(g.deposits||[]).length ? g.deposits.slice().reverse().map(dep => `
+                    <div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0">
+                      <span>${dep.date} • ${dep.note||'Setoran'}</span>
+                      <b class="text-green">+${formatIDR(dep.amount)}</b>
+                    </div>
+                  `).join('') : '<div class="muted" style="font-size:12px">Belum ada setoran.</div>'}
+                </div>
+              </div>
+            `;
+          }).join('') : '<div class="card"><p class="muted">Belum ada target tabungan. Klik "+ Target Baru".</p></div>'}
+        </div>
+      `;
+    }
+
+    function openGoalModal(id = null) {
+      const g = id ? getData().savingsGoals.find(x => x.id === id) : null;
+      openModal(g ? 'Edit Target Tabungan' : 'Target Tabungan Baru', `
+        <form onsubmit="saveGoal(event, '${id || ''}')">
+          <div class="field">
+            <label>Nama Target</label>
+            <input class="input" id="gName" required value="${g?.name || ''}" placeholder="Contoh: Dana Darurat, Laptop" />
+          </div>
+          <div class="field">
+            <label>Nominal Target (Rp)</label>
+            <input type="number" min="1" step="1" class="input" id="gAmt" required value="${g?.targetAmount || ''}" />
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline" onclick="closeModal()">Batal</button>
+            <button type="submit" class="btn btn-green">Simpan</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveGoal(e, id) {
+      e.preventDefault();
+      const d = getData();
+      if (id) {
+        const g = d.savingsGoals.find(x => x.id === id);
+        if (g) {
+          g.name = document.getElementById('gName').value.trim();
+          g.targetAmount = Number(document.getElementById('gAmt').value);
+        }
+      } else {
+        d.savingsGoals.push({
+          id: 'g_' + Date.now(),
+          name: document.getElementById('gName').value.trim(),
+          targetAmount: Number(document.getElementById('gAmt').value),
+          deposits: []
+        });
+      }
+      saveState();
+      closeModal();
+      renderPage();
+    }
+
+    function openDepositModal(goalId) {
+      openModal('Tambah Setoran Tabungan', `
+        <form onsubmit="saveDeposit(event, '${goalId}')">
+          <div class="field">
+            <label>Nominal Setoran (Rp)</label>
+            <input type="number" min="1" step="1" class="input" id="depAmt" required />
+          </div>
+          <div class="field">
+            <label>Tanggal</label>
+            <input type="date" class="input" id="depDate" required value="${todayISO()}" />
+          </div>
+          <div class="field">
+            <label>Catatan</label>
+            <input class="input" id="depNote" placeholder="Opsional" />
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline" onclick="closeModal()">Batal</button>
+            <button type="submit" class="btn btn-green">Simpan Setoran</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveDeposit(e, goalId) {
+      e.preventDefault();
+      const g = getData().savingsGoals.find(x => x.id === goalId);
+      if (!g) return;
+      g.deposits = g.deposits || [];
+      g.deposits.push({
+        id: 'dep_' + Date.now(),
+        amount: Number(document.getElementById('depAmt').value),
+        date: document.getElementById('depDate').value,
+        note: document.getElementById('depNote').value.trim()
+      });
+      saveState();
+      closeModal();
+      renderPage();
+    }
+
+    function deleteGoal(id) {
+      if (!confirm('Hapus target tabungan ini?')) return;
+      const d = getData();
+      d.savingsGoals = d.savingsGoals.filter(x => x.id !== id);
+      saveState();
+      renderPage();
+    }
+
+    // 8. BUDGETS
+    function renderBudgets() {
+      const d = getData();
+      const now = new Date();
+      const selMonth = document.getElementById('budMonth')?.value || `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+      const list = d.budgets.filter(b => b.month === selMonth);
+
+      return `
+        <div class="page-head">
+          <div><h1>Anggaran Bulanan</h1><p class="muted">Batasi pengeluaran per kategori setiap bulan.</p></div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input type="month" id="budMonth" class="input" style="max-width:170px" value="${selMonth}" onchange="renderPage()" />
+            <button class="btn btn-green" onclick="openBudgetModal('${selMonth}')">+ Atur Anggaran</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          ${list.length ? list.map(b => {
+            const used = d.transactions
+              .filter(t => t.type === 'expense' && t.categoryId === b.categoryId && (t.date||'').startsWith(selMonth))
+              .reduce((s,t)=>s+Number(t.amount),0);
+            const rem = b.amount - used;
+            const pct = b.amount > 0 ? Math.round((used / b.amount)*100) : 0;
+            const cls = pct >= 100 ? 'over' : pct >= 80 ? 'warn' : '';
+            return `
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <h3 style="font-size:16px">${getCategoryName(b.categoryId)}</h3>
+                  <button class="btn btn-danger btn-sm" onclick="deleteBudget('${b.id}')">Hapus</button>
+                </div>
+                ${pct >= 80 ? `<div class="${pct>=100?'alert-err':'alert-ok'}" style="background:${pct>=100?'var(--red-soft)':'var(--amber-soft)'};color:${pct>=100?'var(--red)':'var(--amber)'}">
+                  ${pct>=100 ? 'Peringatan: Anggaran sudah terlampaui!' : 'Peringatan: Penggunaan anggaran hampir mencapai batas ('+pct+'%).'}
+                </div>` : ''}
+                <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:10px">
+                  <span>Terpakai: <b>${formatIDR(used)}</b></span>
+                  <span>Batas: <b>${formatIDR(b.amount)}</b></span>
+                </div>
+                <div class="muted" style="font-size:12px;margin-top:4px">Sisa: <b class="${rem<0?'text-red':'text-green'}">${formatIDR(rem)}</b> (${pct}%)</div>
+                <div class="progress-track"><div class="progress-fill ${cls}" style="width:${Math.min(100,pct)}%"></div></div>
+              </div>
+            `;
+          }).join('') : '<div class="card"><p class="muted">Belum ada anggaran untuk bulan ini.</p></div>'}
+        </div>
+      `;
+    }
+
+    function openBudgetModal(monthStr) {
+      const expCats = getData().categories.filter(c => c.type === 'expense');
+      openModal('Atur Anggaran Bulanan', `
+        <form onsubmit="saveBudget(event)">
+          <div class="field">
+            <label>Bulan</label>
+            <input type="month" class="input" id="bMonth" required value="${monthStr}" />
+          </div>
+          <div class="field">
+            <label>Kategori Pengeluaran</label>
+            <select class="input" id="bCat" required>
+              ${expCats.map(c => `<option value="${c.id}">${c.icon||''} ${c.name}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Batas Anggaran (Rp)</label>
+            <input type="number" min="1" step="1" class="input" id="bAmt" required />
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline" onclick="closeModal()">Batal</button>
+            <button type="submit" class="btn btn-green">Simpan</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveBudget(e) {
+      e.preventDefault();
+      const d = getData();
+      const month = document.getElementById('bMonth').value;
+      const categoryId = document.getElementById('bCat').value;
+      const amount = Number(document.getElementById('bAmt').value);
+
+      const idx = d.budgets.findIndex(x => x.month === month && x.categoryId === categoryId);
+      if (idx !== -1) d.budgets[idx].amount = amount;
+      else d.budgets.push({ id: 'b_' + Date.now(), month, categoryId, amount });
+      saveState();
+      closeModal();
+      renderPage();
+    }
+
+    function deleteBudget(id) {
+      if (!confirm('Hapus anggaran ini?')) return;
+      const d = getData();
+      d.budgets = d.budgets.filter(x => x.id !== id);
+      saveState();
+      renderPage();
+    }
+
+    // 9. REPORTS + PDF + WORD (DOCX)
+    function getFilteredReportData() {
+      const d = getData();
+      const now = new Date();
+      const mIdx = Number(document.getElementById('repMonth')?.value ?? now.getMonth());
+      const year = Number(document.getElementById('repYear')?.value ?? now.getFullYear());
+      const startDate = document.getElementById('repStart')?.value || '';
+      const endDate = document.getElementById('repEnd')?.value || '';
+      const catFilter = document.getElementById('repCat')?.value || 'all';
+
+      const prefix = `${year}-${String(mIdx+1).padStart(2,'0')}`;
+      const rows = d.transactions.filter(t => {
+        if (t.type === 'transfer') return false;
+        if (startDate && endDate) {
+          if (t.date < startDate || t.date > endDate) return false;
+        } else {
+          if (!(t.date||'').startsWith(prefix)) return false;
+        }
+        if (catFilter !== 'all' && t.categoryId !== catFilter) return false;
+        return true;
+      }).sort((a,b) => (a.date + a.id).localeCompare(b.date + b.id));
+
+      const incomes = rows.filter(t => t.type === 'income');
+      const expenses = rows.filter(t => t.type === 'expense');
+      const totalIncome = incomes.reduce((s,t)=>s+Number(t.amount),0);
+      const totalExpense = expenses.reduce((s,t)=>s+Number(t.amount),0);
+      const net = totalIncome - totalExpense;
+
+      const byCat = {};
+      expenses.forEach(t => {
+        const k = getCategoryName(t.categoryId);
+        byCat[k] = (byCat[k] || 0) + Number(t.amount);
+      });
+
+      return { mIdx, year, startDate, endDate, catFilter, rows, incomes, expenses, totalIncome, totalExpense, net, byCat };
+    }
+
+    function renderReports() {
+      const d = getData();
+      const now = new Date();
+      const curM = Number(document.getElementById('repMonth')?.value ?? now.getMonth());
+      const curY = Number(document.getElementById('repYear')?.value ?? now.getFullYear());
+      const curS = document.getElementById('repStart')?.value || '';
+      const curE = document.getElementById('repEnd')?.value || '';
+      const curC = document.getElementById('repCat')?.value || 'all';
+      const rep = getFilteredReportData();
+
+      return `
+        <div class="page-head">
+          <div>
+            <h1>Laporan Keuangan</h1>
+            <p class="muted">Periode: <b>${MONTHS[curM]} ${curY}</b></p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-navy" onclick="downloadReportPDF()">📄 Download PDF</button>
+            <button class="btn btn-green" onclick="downloadReportDOCX()">📝 Download Word (.docx)</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="toolbar">
+            <select id="repMonth" class="input" style="max-width:160px" onchange="renderPage()">
+              ${MONTHS.map((m,i) => `<option value="${i}" ${i===curM?'selected':''}>${m}</option>`).join('')}
+            </select>
+            <input type="number" id="repYear" class="input" style="max-width:110px" value="${curY}" onchange="renderPage()" />
+            <select id="repCat" class="input" style="max-width:180px" onchange="renderPage()">
+              <option value="all">Semua Kategori</option>
+              ${d.categories.map(c => `<option value="${c.id}" ${c.id===curC?'selected':''}>${c.name}</option>`).join('')}
+            </select>
+            <input type="date" id="repStart" class="input" style="max-width:155px" value="${curS}" onchange="renderPage()" />
+            <input type="date" id="repEnd" class="input" style="max-width:155px" value="${curE}" onchange="renderPage()" />
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="card"><div class="stat-label">Total Pemasukan</div><div class="stat-val text-green">${formatIDR(rep.totalIncome)}</div></div>
+          <div class="card"><div class="stat-label">Total Pengeluaran</div><div class="stat-val text-red">${formatIDR(rep.totalExpense)}</div></div>
+          <div class="card"><div class="stat-label">Saldo Bersih Periode</div><div class="stat-val ${rep.net>=0?'text-green':'text-red'}">${formatIDR(rep.net)}</div></div>
+          <div class="card"><div class="stat-label">Jumlah Transaksi</div><div class="stat-val">${rep.rows.length}</div></div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <h3 style="font-size:15px;margin-bottom:12px">Grafik Pengeluaran per Kategori</h3>
+          <div style="height:230px"><canvas id="repChart"></canvas></div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:15px;margin-bottom:12px">Rincian Transaksi</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>No</th><th>Tanggal</th><th>Nama</th><th>Kategori</th><th>Jenis</th><th>Nominal</th><th>Catatan</th></tr></thead>
+              <tbody>
+                ${rep.rows.length ? rep.rows.map((t,i) => `
+                  <tr>
+                    <td>${i+1}</td><td>${t.date}</td><td><b>${t.title}</b></td>
+                    <td>${getCategoryName(t.categoryId)}</td>
+                    <td>${t.type==='income'?'Pemasukan':'Pengeluaran'}</td>
+                    <td class="${t.type==='income'?'text-green':'text-red'}" style="font-weight:700">${formatIDR(t.amount)}</td>
+                    <td>${t.note||'-'}</td>
+                  </tr>
+                `).join('') : '<tr><td colspan="7" class="muted" style="text-align:center">Tidak ada transaksi pada periode ini.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function initReportCharts() {
+      const rep = getFilteredReportData();
+      const ctx = document.getElementById('repChart');
+      if (ctx && window.Chart) {
+        const keys = Object.keys(rep.byCat);
+        charts.rep = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: keys.length ? keys : ['Tidak ada pengeluaran'],
+            datasets: [{ label: 'Pengeluaran (Rp)', data: keys.length ? Object.values(rep.byCat) : [0], backgroundColor: '#0f172a', borderRadius: 6 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+    }
+
+    function downloadReportPDF() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert('Library PDF membutuhkan koneksi internet untuk dimuat.');
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const u = getUser();
+      const rep = getFilteredReportData();
+      const periodLabel = `${MONTHS[rep.mIdx]} ${rep.year}`;
+
+      doc.setFontSize(16);
+      doc.text('LAPORAN KEUANGAN PRIBADI', 14, 18);
+      doc.setFontSize(10);
+      doc.text(`Nama Pemilik: ${u.name}`, 14, 26);
+      doc.text(`Periode: ${periodLabel}`, 14, 32);
+      doc.text(`Tanggal Cetak: ${todayISO()}`, 14, 38);
+      doc.text(`Total Pemasukan: ${formatIDR(rep.totalIncome)}`, 14, 46);
+      doc.text(`Total Pengeluaran: ${formatIDR(rep.totalExpense)}`, 14, 52);
+      doc.text(`Saldo Akhir Periode: ${formatIDR(rep.net)}`, 14, 58);
+
+      const bodyRows = rep.rows.map((t, i) => [
+        i + 1, t.date, t.title, getCategoryName(t.categoryId),
+        t.type === 'income' ? 'Pemasukan' : 'Pengeluaran',
+        formatIDR(t.amount), t.note || '-'
+      ]);
+
+      doc.autoTable({
+        startY: 64,
+        head: [['No','Tanggal','Nama Transaksi','Kategori','Jenis','Nominal','Catatan']],
+        body: bodyRows.length ? bodyRows : [['-','-','Tidak ada transaksi','-','-','-','-']]
+      });
+
+      doc.save(`Laporan_Keuangan_${MONTHS[rep.mIdx]}_${rep.year}.pdf`);
+    }
+
+    async function downloadReportDOCX() {
+      if (!window.docx) {
+        alert('Library Word (.docx) membutuhkan koneksi internet untuk dimuat.');
+        return;
+      }
+      const { Document, Packer, Paragraph, Table, TableRow, TableCell, TextRun, WidthType } = window.docx;
+      const u = getUser();
+      const rep = getFilteredReportData();
+      const periodLabel = `${MONTHS[rep.mIdx]} ${rep.year}`;
+
+      const headerCells = ['No','Tanggal','Nama Transaksi','Kategori','Jenis','Nominal','Catatan'].map(txt =>
+        new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: txt, bold: true })] })], width: { size: 14, type: WidthType.PERCENTAGE } })
+      );
+
+      const dataRows = rep.rows.map((t, idx) => new TableRow({
+        children: [
+          String(idx+1), t.date, t.title, getCategoryName(t.categoryId),
+          t.type==='income'?'Pemasukan':'Pengeluaran', formatIDR(t.amount), t.note||'-'
+        ].map(val => new TableCell({ children: [new Paragraph(String(val))] }))
+      }));
+
+      const doc = new Document({
+        sections: [{
+          children: [
+            new Paragraph({ children: [new TextRun({ text: 'LAPORAN KEUANGAN PRIBADI', bold: true, size: 32 })] }),
+            new Paragraph(`Nama Pemilik: ${u.name}`),
+            new Paragraph(`Periode: ${periodLabel}`),
+            new Paragraph(`Tanggal Pembuatan: ${todayISO()}`),
+            new Paragraph(`Total Pemasukan: ${formatIDR(rep.totalIncome)}`),
+            new Paragraph(`Total Pengeluaran: ${formatIDR(rep.totalExpense)}`),
+            new Paragraph(`Saldo Akhir Periode: ${formatIDR(rep.net)}`),
+            new Paragraph(' '),
+            new Table({ rows: [new TableRow({ children: headerCells }), ...dataRows] })
+          ]
+        }]
+      });
+
+      const blob = await Packer.toBlob(doc);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Laporan_Keuangan_${MONTHS[rep.mIdx]}_${rep.year}.docx`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // 10. CATEGORIES
+    function renderCategories() {
+      const d = getData();
+      const incCats = d.categories.filter(c => c.type === 'income');
+      const expCats = d.categories.filter(c => c.type === 'expense');
+
+      return `
+        <div class="page-head">
+          <div><h1>Kategori Transaksi</h1><p class="muted">Kelola kategori pemasukan dan pengeluaran.</p></div>
+          <button class="btn btn-green" onclick="openCatModal()">+ Tambah Kategori</button>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="font-size:15px;margin-bottom:10px" class="text-green">Kategori Pemasukan</h3>
+            ${incCats.map(c => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+              <span>${c.icon||'💵'} <b>${c.name}</b></span>
+              <button class="btn btn-danger btn-sm" onclick="deleteCat('${c.id}')">Hapus</button>
+            </div>`).join('')}
+          </div>
+          <div class="card">
+            <h3 style="font-size:15px;margin-bottom:10px" class="text-red">Kategori Pengeluaran</h3>
+            ${expCats.map(c => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+              <span>${c.icon||'🧾'} <b>${c.name}</b></span>
+              <button class="btn btn-danger btn-sm" onclick="deleteCat('${c.id}')">Hapus</button>
+            </div>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openCatModal() {
+      openModal('Tambah Kategori', `
+        <form onsubmit="saveCat(event)">
+          <div class="field"><label>Nama Kategori</label><input class="input" id="cName" required /></div>
+          <div class="field">
+            <label>Jenis</label>
+            <select class="input" id="cType"><option value="expense">Pengeluaran</option><option value="income">Pemasukan</option></select>
+          </div>
+          <div class="field"><label>Ikon (Emoji)</label><input class="input" id="cIcon" value="📌" /></div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline" onclick="closeModal()">Batal</button>
+            <button type="submit" class="btn btn-green">Simpan</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveCat(e) {
+      e.preventDefault();
+      getData().categories.push({
+        id: 'cat_' + Date.now(),
+        name: document.getElementById('cName').value.trim(),
+        type: document.getElementById('cType').value,
+        icon: document.getElementById('cIcon').value.trim() || '📌'
+      });
+      saveState();
+      closeModal();
+      renderPage();
+    }
+
+    function deleteCat(id) {
+      if (!confirm('Hapus kategori ini?')) return;
+      const d = getData();
+      d.categories = d.categories.filter(c => c.id !== id);
+      saveState();
+      renderPage();
+    }
+
+    // 11. SETTINGS
+    function renderSettings() {
+      const u = getUser();
+      return `
+        <div class="page-head"><h1>Pengaturan</h1></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="font-size:16px;margin-bottom:12px">Profil Pengguna</h3>
+            <form onsubmit="saveProfile(event)">
+              <div class="field"><label>Nama Lengkap</label><input class="input" id="pName" required value="${u.name}" /></div>
+              <div class="field"><label>Email</label><input type="email" class="input" id="pEmail" required value="${u.email}" /></div>
+              <div class="field"><label>Foto Profil</label><input type="file" accept="image/*" class="input" id="pFile" /></div>
+              <div id="profMsg"></div>
+              <button type="submit" class="btn btn-green" style="margin-top:14px">Simpan Profil</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3 style="font-size:16px;margin-bottom:12px">Ganti Password</h3>
+            <form onsubmit="changePass(event)">
+              <div class="field"><label>Password Baru (min. 6 karakter)</label><input type="password" minlength="6" class="input" id="newPw" required /></div>
+              <div id="pwMsg"></div>
+              <button type="submit" class="btn btn-navy" style="margin-top:14px">Perbarui Password</button>
+            </form>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:16px;margin-bottom:10px">Backup & Restore Data</h3>
+          <p class="muted" style="margin-bottom:12px">Unduh cadangan JSON atau pulihkan data yang tersimpan.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-outline" onclick="backupData()">⬇ Backup JSON</button>
+            <label class="btn btn-outline" style="cursor:pointer">⬆ Restore JSON <input type="file" accept=".json" style="display:none" onchange="restoreData(event)" /></label>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveProfile(e) {
+      e.preventDefault();
+      const u = getUser();
+      const name = document.getElementById('pName').value.trim();
+      const email = document.getElementById('pEmail').value.trim().toLowerCase();
+      const file = document.getElementById('pFile').files[0];
+
+      const apply = (avatarData) => {
+        u.name = name;
+        u.email = email;
+        if (avatarData) u.avatar = avatarData;
+        saveState();
+        updateTopbarUser();
+        document.getElementById('profMsg').innerHTML = '<div class="alert-ok">Profil berhasil disimpan.</div>';
+      };
+
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = () => apply(reader.result);
+        reader.readAsDataURL(file);
+      } else {
+        apply(null);
+      }
+    }
+
+    async function changePass(e) {
+      e.preventDefault();
+      const u = getUser();
+      u.passwordHash = await hashPassword(document.getElementById('newPw').value);
+      saveState();
+      document.getElementById('pwMsg').innerHTML = '<div class="alert-ok">Password berhasil diperbarui.</div>';
+      document.getElementById('newPw').value = '';
+    }
+
+    function backupData() {
+      const u = getUser();
+      const blob = new Blob([JSON.stringify({ user: u, data: getData() }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `MikalFinance_Backup_${todayISO()}.json`;
+      a.click();
+    }
+
+    function restoreData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const u = getUser();
+          if (parsed.data) {
+            state.dataByUser[u.id] = parsed.data;
+            saveState();
+            renderPage();
+            alert('Data berhasil dipulihkan.');
+          }
+        } catch {
+          alert('File backup tidak valid.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // START
+    applyTheme();
+    if (getUser()) {
+      enterApp();
+    }
+  </script>
+</body>
+</html>
